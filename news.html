@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>News Application</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+        .container {
+            background: rgba(255,255,255,0.95);
+            max-width: 500px;
+            margin: 60px auto;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+        h2 {
+            color: #4a00e0;
+            margin-bottom: 20px;
+        }
+        select, button {
+            padding: 10px;
+            margin: 10px 5px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+        }
+        button {
+            background-color: #4a00e0;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #8e2de2;
+        }
+        #newsOutput {
+            margin-top: 20px;
+            text-align: left;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .news-card {
+            background: #f3f3f3;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+        }
+        .news-card h4 {
+            margin: 0 0 5px;
+        }
+        .news-card a {
+            text-decoration: none;
+            color: #4a00e0;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>News Application</h2>
+
+    <select id="categorySelect">
+        <option value="technology">Technology</option>
+        <option value="sports">Sports</option>
+        <option value="business">Business</option>
+        <option value="health">Health</option>
+        <option value="science">Science</option>
+        <option value="entertainment">Entertainment</option>
+    </select>
+
+    <button id="getNewsBtn">Get News</button>
+
+    <div id="newsOutput"></div>
+</div>
+
+<script>
+    const getNewsBtn = document.getElementById("getNewsBtn");
+    const categorySelect = document.getElementById("categorySelect");
+
+    getNewsBtn.addEventListener("click", async () => {
+        const category = categorySelect.value;
+        const newsOutput = document.getElementById("newsOutput");
+
+        newsOutput.innerHTML = "Loading...";
+
+        try {
+            const response = await fetch(
+                `https://gnews.io/api/v4/top-headlines?category=${category}&lang=en&country=in&max=5&apikey=16fd39dd91949e329da4332234e272de`
+            );
+
+            if (!response.ok) {
+                throw new Error("Network response not ok");
+            }
+
+            const data = await response.json();
+
+            if (!data.articles || data.articles.length === 0) {
+                newsOutput.innerHTML = "No news found.";
+                return;
+            }
+
+            newsOutput.innerHTML = "";
+
+            data.articles.forEach(article => {
+                newsOutput.innerHTML += `
+                    <div class="news-card">
+                        <h4>${article.title}</h4>
+                        <p>${article.description || "No description available."}</p>
+                        <a href="${article.url}" target="_blank">Read More</a>
+                    </div>
+                `;
+            });
+
+        } catch (error) {
+            console.error(error);
+            newsOutput.innerHTML = "Error fetching news. Check your API key.";
+        }
+    });
+</script>
+
+
+</body>
+</html>
